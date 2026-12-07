@@ -17,6 +17,8 @@
 # Die Adresse wird an die Function seitenaufruf im Dashboard (app.brandilla.de) durchgereicht, die eine Zeile in
 # website_aufrufe schreibt (ohne IP, ohne User-Agent, ohne Cookie). Gleiches Muster wie /aktion/* und /k/*.
 # Abschalten: diesen Abschnitt entfernen und in scripts/rollout-consent.py ZAEHLER = False setzen.
+# Seit 2026-12-07 faengt die Edge Function netlify/edge-functions/zaehler-geo.js /z vorher ab und gibt den
+# ungefaehren Standort mit. Dieser Rewrite bleibt als Rueckfallebene, falls die Edge Function ausfaellt.
 [[redirects]]
   from = "/z"
   to = "https://app.brandilla.de/.netlify/functions/seitenaufruf"

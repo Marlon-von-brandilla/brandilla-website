@@ -17,7 +17,7 @@ import glob
 import re
 import sys
 
-V = "2"  # Cache-Buster: bei Änderungen an den Assets erhöhen (netlify.toml cached js/css 1 Jahr)
+V = "3"  # Cache-Buster: bei Änderungen an den Assets erhöhen (netlify.toml cached js/css 1 Jahr)
 
 HEAD_INCLUDE = (
     f'<link rel="stylesheet" href="/assets/fonts/fonts.css?v={V}">\n'
