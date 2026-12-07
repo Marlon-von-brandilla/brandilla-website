@@ -1,18 +1,27 @@
 /*
  * brandilla – Cookie-Einwilligung (DSGVO / § 25 TDDDG)
  *
- * - Google Analytics 4 wird erst NACH Zustimmung geladen (kein Request an Google vorher).
- * - YouTube-Videos laden erst nach Zustimmung zu "Externe Medien" (youtube-nocookie.com).
- * - Widerruf jederzeit über jeden Link mit data-cc="show-preferencesModal".
+ * - Der Banner fragt nur noch eine Sache: Statistik mit Google Analytics 4.
+ *   GA wird erst NACH Zustimmung geladen (vorher keine Anfrage an Google), ohne Google-Signale und
+ *   ohne Werbefunktionen ("Keine Werbe-Cookies" im Banner-Text muss so bleiben).
+ * - YouTube-Videos fragen selbst: Platzhalter mit "Video laden", erst dann youtube-nocookie.com.
+ *   Die Entscheidung gilt nur für den aktuellen Seitenaufruf und wird nicht gespeichert.
+ * - Widerruf jederzeit über jeden Link mit data-cc="show-preferencesModal" (Footer: "Cookie-Einstellungen").
+ * - Die Besucherzählung ohne Cookies (/assets/zaehler.js) läuft unabhängig davon und braucht keine Einwilligung.
+ *
+ * Gestaltung (rechtlich wichtig, bitte nicht "optimieren"):
+ *   "Nein danke" und "Klar, zählt mit" sind gleich groß, gleich gestaltet, auf derselben Ebene.
+ *   Kein vorausgewähltes Häkchen, kein "Weitersurfen = Zustimmung", Schließen ohne Wahl gibt es nicht.
  *
  * Bibliothek: vanilla-cookieconsent v3 (MIT, lokal gehostet unter /assets/consent/).
  * Bei inhaltlichen Änderungen (neue Dienste) REVISION erhöhen → alle Besucher werden neu gefragt.
+ *   Revision 2 (2026-12-07): Gorilla-Text, nur noch Statistik, Balken unten, YouTube aus dem Banner genommen.
  */
 (function () {
   'use strict';
 
   var GA_ID = 'G-02C7GTHDB3';
-  var REVISION = 1;
+  var REVISION = 2;
   var gaLoaded = false;
 
   /* ---------- Google Analytics (nur nach Einwilligung) ---------- */
@@ -29,7 +38,10 @@
       ad_personalization: 'denied'
     });
     window.gtag('js', new Date());
-    window.gtag('config', GA_ID);
+    window.gtag('config', GA_ID, {
+      allow_google_signals: false,
+      allow_ad_personalization_signals: false
+    });
     var s = document.createElement('script');
     s.async = true;
     s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
@@ -54,10 +66,11 @@
     });
   }
 
-  /* ---------- YouTube (Externe Medien) ---------- */
+  /* ---------- YouTube: fragt am Video selbst, nicht im Banner ---------- */
   var mediaPlaceholderText =
     'Hier ist ein YouTube-Video eingebettet. Beim Abspielen werden Daten (u. a. Ihre IP-Adresse) ' +
-    'an Google/YouTube übertragen.';
+    'an Google/YouTube übertragen. Mehr in der <a href="/datenschutz">Datenschutzerklärung</a>.';
+  var mediaFreigegeben = false;   // nur für diesen Seitenaufruf
 
   function activateMedia() {
     document.querySelectorAll('iframe[data-cc-src]').forEach(function (f) {
@@ -79,25 +92,24 @@
         '<div class="cc-media-ph__inner">' +
         '<p>' + mediaPlaceholderText + '</p>' +
         '<button type="button" class="cc-media-ph__btn">Video laden</button>' +
-        '<button type="button" class="cc-media-ph__link" data-cc="show-preferencesModal">Einstellungen</button>' +
         '</div>';
       ph.querySelector('.cc-media-ph__btn').addEventListener('click', function () {
-        var accepted = CookieConsent.getUserPreferences().acceptedCategories || [];
-        if (accepted.indexOf('media') === -1) accepted.push('media');
-        CookieConsent.acceptCategory(accepted);
+        mediaFreigegeben = true;
+        activateMedia();
       });
       parent.appendChild(ph);
     });
   }
 
+  function mediaPruefen() { if (mediaFreigegeben) activateMedia(); else addPlaceholders(); }
+
   /* ---------- Zustand anwenden ---------- */
   function applyConsent() {
-    if (CookieConsent.acceptedCategory('analytics')) loadGA(); else disableGA();
-    if (CookieConsent.acceptedCategory('media')) activateMedia(); else addPlaceholders();
+    if (window.CookieConsent && CookieConsent.acceptedCategory('analytics')) loadGA(); else disableGA();
   }
 
   function onChange(ctx) {
-    // Analytics widerrufen → Seite neu laden, damit bereits geladenes GA sicher entfernt ist
+    // Statistik widerrufen → Seite neu laden, damit bereits geladenes GA sicher entfernt ist
     var changed = (ctx && ctx.changedCategories) || [];
     if (changed.indexOf('analytics') !== -1 && !CookieConsent.acceptedCategory('analytics') && gaLoaded) {
       disableGA();
@@ -108,72 +120,84 @@
   }
 
   function init() {
+    // Video-Platzhalter auch dann, wenn die Banner-Bibliothek nicht geladen werden konnte
+    mediaPruefen();
+    new MutationObserver(mediaPruefen).observe(document.body, { childList: true, subtree: true });
+
     if (!window.CookieConsent) return;
+
+    // "Einstellungen" in der Fußzeile des Banners öffnet die Einstellungen (die Bibliothek bindet data-cc nur
+    // an Elemente außerhalb des Banners).
+    document.addEventListener('click', function (e) {
+      var a = e.target && e.target.closest && e.target.closest('#cc-main [data-cc="show-preferencesModal"]');
+      if (!a) return;
+      e.preventDefault();
+      CookieConsent.showPreferences();
+    });
 
     CookieConsent.run({
       revision: REVISION,
       cookie: { name: 'cc_brandilla', expiresAfterDays: 182 },
       guiOptions: {
-        consentModal: { layout: 'box', position: 'bottom left', equalWeightButtons: true, flipButtons: false },
-        preferencesModal: { layout: 'box', equalWeightButtons: true, flipButtons: false }
+        consentModal: { layout: 'bar inline', position: 'bottom', equalWeightButtons: true, flipButtons: true },
+        preferencesModal: { layout: 'box', equalWeightButtons: true, flipButtons: true }
       },
       onFirstConsent: applyConsent,
       onConsent: applyConsent,
       onChange: onChange,
       categories: {
         necessary: { enabled: true, readOnly: true },
-        analytics: {},
-        media: {}
+        analytics: {}
       },
       language: {
         default: 'de',
         translations: {
           de: {
             consentModal: {
-              title: 'Kurz zu Cookies 🍪',
+              title: 'Kurze Frage vom Gorilla 🦍',
               description:
-                'Wir möchten mit Google Analytics verstehen, wie unsere Website genutzt wird, und YouTube-Videos einbinden. ' +
-                'Dafür brauchen wir Ihre Einwilligung. Dabei können Daten in die USA übertragen werden. ' +
-                'Sie können Ihre Auswahl jederzeit über „Cookie-Einstellungen“ im Footer ändern.',
-              acceptAllBtn: 'Alle akzeptieren',
-              acceptNecessaryBtn: 'Nur notwendige',
-              showPreferencesBtn: 'Einstellungen',
-              footer: '<a href="/datenschutz">Datenschutz</a> <a href="/impressum">Impressum</a>'
+                'Wir zählen gern, welche Seiten gelesen werden, damit wir mehr von dem machen, was euch interessiert. ' +
+                'Keine Werbe-Cookies, kein Weiterverkauf, versprochen.',
+              acceptAllBtn: 'Klar, zählt mit',
+              acceptNecessaryBtn: 'Nein danke',
+              footer:
+                '<span>Statistik mit Google Analytics</span>' +
+                '<a href="#" data-cc="show-preferencesModal">Einstellungen</a>' +
+                '<a href="/datenschutz">Datenschutz</a>' +
+                '<a href="/impressum">Impressum</a>'
             },
             preferencesModal: {
               title: 'Cookie-Einstellungen',
-              acceptAllBtn: 'Alle akzeptieren',
-              acceptNecessaryBtn: 'Nur notwendige',
+              acceptAllBtn: 'Klar, zählt mit',
+              acceptNecessaryBtn: 'Nein danke',
               savePreferencesBtn: 'Auswahl speichern',
               closeIconLabel: 'Schließen',
               sections: [
                 {
                   description:
-                    'Hier entscheiden Sie, welche Dienste wir nutzen dürfen. Ihre Einwilligung ist freiwillig ' +
-                    'und kann jederzeit mit Wirkung für die Zukunft widerrufen werden. Mehr in unserer ' +
+                    'Hier entscheidet ihr, ob wir mitzählen dürfen. Eure Einwilligung ist freiwillig und lässt sich ' +
+                    'jederzeit über „Cookie-Einstellungen“ im Footer widerrufen. Mehr in unserer ' +
                     '<a href="/datenschutz">Datenschutzerklärung</a>.'
                 },
                 {
                   title: 'Notwendig',
                   description:
-                    'Speichert Ihre Cookie-Auswahl (Cookie „cc_brandilla“, 6 Monate). Ohne diese Speicherung ' +
-                    'müssten wir Sie bei jedem Besuch neu fragen.',
+                    'Speichert eure Auswahl (Cookie „cc_brandilla“, 6 Monate), damit wir nicht bei jedem Besuch neu fragen.',
                   linkedCategory: 'necessary'
                 },
                 {
                   title: 'Statistik – Google Analytics',
                   description:
-                    'Google Analytics 4 (Google Ireland Ltd.) hilft uns zu verstehen, welche Seiten besucht werden ' +
-                    'und woher Besucher kommen. Cookies: _ga, _ga_* (bis 14 Monate). Eine Übermittlung in die USA ' +
-                    'ist möglich (EU-US Data Privacy Framework).',
+                    'Google Analytics 4 (Google Ireland Ltd.) zeigt uns, welche Seiten gelesen werden und woher Besucher kommen. ' +
+                    'Ohne Google-Signale und ohne Werbefunktionen. Cookies: _ga, _ga_* (bis 14 Monate). Eine Übermittlung ' +
+                    'in die USA ist möglich; Google ist nach dem EU-US Data Privacy Framework zertifiziert.',
                   linkedCategory: 'analytics'
                 },
                 {
-                  title: 'Externe Medien – YouTube',
+                  title: 'Ohne Einwilligung: Besucherzählung',
                   description:
-                    'Lädt eingebettete YouTube-Videos (Google Ireland Ltd.) im erweiterten Datenschutzmodus. ' +
-                    'Beim Laden wird u. a. Ihre IP-Adresse an YouTube übertragen.',
-                  linkedCategory: 'media'
+                    'Unabhängig davon zählen wir Seitenaufrufe anonym und ohne Cookies (Seite, Herkunfts-Website, Gerätetyp; ' +
+                    'keine IP-Adresse, keine Wiedererkennung). Details in der Datenschutzerklärung.'
                 }
               ]
             }
@@ -181,11 +205,6 @@
         }
       }
     }).then(applyConsent);
-
-    // Für dynamisch nachgeladene Videos (z. B. Video-Grid auf /marketing-wissen)
-    new MutationObserver(function () {
-      if (CookieConsent.acceptedCategory('media')) activateMedia(); else addPlaceholders();
-    }).observe(document.body, { childList: true, subtree: true });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

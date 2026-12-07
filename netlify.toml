@@ -13,6 +13,16 @@
   status = 200
   force = true
 
+# Besucherzaehlung ohne Cookies (2026-12-07): /assets/zaehler.js schickt jeden Seitenaufruf per POST an /z.
+# Die Adresse wird an die Function seitenaufruf im Dashboard (app.brandilla.de) durchgereicht, die eine Zeile in
+# website_aufrufe schreibt (ohne IP, ohne User-Agent, ohne Cookie). Gleiches Muster wie /aktion/* und /k/*.
+# Abschalten: diesen Abschnitt entfernen und in scripts/rollout-consent.py ZAEHLER = False setzen.
+[[redirects]]
+  from = "/z"
+  to = "https://app.brandilla.de/.netlify/functions/seitenaufruf"
+  status = 200
+  force = true
+
 # Aktions-PDF: nicht in Suchmaschinen, kurz cachen (austauschbar)
 [[headers]]
   for = "/assets/pdf/*"

@@ -9,6 +9,7 @@ Rollout: DSGVO-konforme Einbindung von Fonts, Google Analytics und YouTube.
 - "Cookie-Einstellungen"-Link im Footer neben "Datenschutz"
 - YouTube-Embeds -> youtube-nocookie.com, Laden erst nach Einwilligung
 - three.js von cdnjs -> lokal /assets/vendor/
+- Besucherzählung ohne Cookies /assets/zaehler.js in jede Seite (auch ohne Banner), seit 2026-12-07
 
 Idempotent: kann mehrfach laufen. Aufruf im Repo-Root:  python3 scripts/rollout-consent.py
 """
@@ -16,7 +17,7 @@ import glob
 import re
 import sys
 
-V = "1"  # Cache-Buster: bei Änderungen an den Assets erhöhen (netlify.toml cached js/css 1 Jahr)
+V = "2"  # Cache-Buster: bei Änderungen an den Assets erhöhen (netlify.toml cached js/css 1 Jahr)
 
 HEAD_INCLUDE = (
     f'<link rel="stylesheet" href="/assets/fonts/fonts.css?v={V}">\n'
@@ -26,6 +27,10 @@ HEAD_INCLUDE = (
     f'<script defer src="/assets/consent/consent-config.js?v={V}"></script>\n'
 )
 MARKER = "/assets/consent/consent-config.js"
+ZAEHLER = True   # False = Zählskript aus allen Seiten entfernen (z. B. vor dem Rollback der Tabelle im Dashboard)
+ZAEHLER_TAG = f'<script defer src="/assets/zaehler.js?v={V}"></script>\n'
+RE_ZAEHLER = re.compile(r'<script defer src="/assets/zaehler\.js\?v=\d+"></script>\n?')
+RE_ASSET_V = re.compile(r'(/assets/(?:consent|fonts)/[A-Za-z0-9._-]+)\?v=\d+')
 
 RE_PRECONNECT = re.compile(
     r'[ \t]*<link rel="preconnect" href="https://(fonts\.googleapis\.com|fonts\.gstatic\.com|cdnjs\.cloudflare\.com)"[^>]*>[ \t]*\n?'
@@ -56,6 +61,17 @@ def process(path):
     if n: notes.append("google-fonts -> lokal")
     s, n = RE_GA.subn("", s)
     if n: notes.append("GA aus <head> entfernt")
+
+    # Zählskript: immer genau einmal, mit aktueller Version (oder gar nicht, wenn ZAEHLER = False)
+    s, n_alt = RE_ZAEHLER.subn("", s)
+    if ZAEHLER:
+        s = s.replace("</head>", ZAEHLER_TAG + "</head>", 1)
+        if not n_alt: notes.append("zaehler eingebunden")
+    elif n_alt:
+        notes.append("zaehler entfernt")
+
+    # Cache-Buster der vorhandenen Einbindungen auf die aktuelle Version setzen
+    s, n = RE_ASSET_V.subn(lambda m: f"{m.group(1)}?v={V}", s)
 
     if path in NO_CONSENT:
         if "/assets/fonts/fonts.css" not in s:
