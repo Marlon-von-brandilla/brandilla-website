@@ -115,11 +115,12 @@ footer { background: var(--dark); border-top: 1px solid rgba(247,242,232,0.05); 
 .nav-mobile-group>a{display:block;padding:10px 16px 0;font-size:12px;color:rgba(247,242,232,0.5);border-bottom:none}
 .nav-mobile-group>a:hover{color:#F7F2E8}
 </style>
-<link rel="stylesheet" href="/assets/fonts/fonts.css?v=1">
-<link rel="stylesheet" href="/assets/consent/cookieconsent.css?v=1">
-<link rel="stylesheet" href="/assets/consent/consent.css?v=1">
-<script defer src="/assets/consent/cookieconsent.umd.js?v=1"></script>
-<script defer src="/assets/consent/consent-config.js?v=1"></script>
+<link rel="stylesheet" href="/assets/fonts/fonts.css?v=2">
+<link rel="stylesheet" href="/assets/consent/cookieconsent.css?v=2">
+<link rel="stylesheet" href="/assets/consent/consent.css?v=2">
+<script defer src="/assets/consent/cookieconsent.umd.js?v=2"></script>
+<script defer src="/assets/consent/consent-config.js?v=2"></script>
+<script defer src="/assets/zaehler.js?v=2"></script>
 </head>
 <body>
 <div class="cursor" id="cursor"></div>
@@ -293,12 +294,11 @@ footer { background: var(--dark); border-top: 1px solid rgba(247,242,232,0.05); 
     <div class="legal-section-title">Cookies & Einwilligung</div>
     <h2 class="legal-h2">Cookies &amp; <em>Einwilligung.</em></h2>
     <p class="legal-p">
-      Beim ersten Besuch fragen wir Sie über einen Cookie-Banner, welche optionalen Dienste wir nutzen dürfen. Ohne Ihre aktive Zustimmung werden ausschließlich technisch notwendige Informationen gespeichert. Google Analytics und YouTube-Videos werden erst geladen, nachdem Sie eingewilligt haben.
+      Beim ersten Besuch fragen wir Sie über einen Cookie-Banner, welche optionalen Dienste wir nutzen dürfen. Der Banner fragt nur nach einer Sache: ob wir mit Google Analytics Statistiken erheben dürfen. Ohne Ihre aktive Zustimmung werden ausschließlich technisch notwendige Informationen gespeichert und Google Analytics wird nicht geladen. YouTube-Videos fragen gesondert direkt am Video (siehe unten).
     </p>
     <ul class="legal-ul">
       <li><strong>Technisch notwendig:</strong> Cookie „cc_brandilla“ zur Speicherung Ihrer Cookie-Auswahl (Speicherdauer 6 Monate). Rechtsgrundlage: § 25 Abs. 2 Nr. 2 TDDDG, Art. 6 Abs. 1 lit. c und f DSGVO (Nachweis der Einwilligung).</li>
       <li><strong>Statistik:</strong> Google Analytics (Cookies _ga, _ga_*), nur nach Einwilligung. Rechtsgrundlage: § 25 Abs. 1 TDDDG, Art. 6 Abs. 1 lit. a DSGVO.</li>
-      <li><strong>Externe Medien:</strong> YouTube-Videos, nur nach Einwilligung. Rechtsgrundlage: § 25 Abs. 1 TDDDG, Art. 6 Abs. 1 lit. a DSGVO.</li>
     </ul>
     <p class="legal-p">
       Ihre Einwilligung ist freiwillig. Sie können sie jederzeit mit Wirkung für die Zukunft widerrufen oder ändern – über den Link <a href="#" data-cc="show-preferencesModal">Cookie-Einstellungen</a> im Footer jeder Seite. Die Rechtmäßigkeit der bis zum Widerruf erfolgten Verarbeitung bleibt unberührt. Für den Cookie-Banner nutzen wir die Open-Source-Software „CookieConsent“, die direkt von unserem Server ausgeliefert wird; dabei werden keine Daten an Dritte übertragen.
@@ -327,10 +327,31 @@ footer { background: var(--dark); border-top: 1px solid rgba(247,242,232,0.05); 
   </div>
 
   <div class="legal-section">
+    <div class="legal-section-title">Reichweitenmessung ohne Cookies</div>
+    <h2 class="legal-h2">Besucher<em>zählung.</em></h2>
+    <p class="legal-p">
+      Unabhängig von Ihrer Cookie-Auswahl zählen wir die Aufrufe unserer Seiten mit einem eigenen, schlanken Verfahren. Dabei wird auf Ihrem Gerät nichts gespeichert und nichts ausgelesen (keine Cookies, kein Local Storage, keine Kennung), und Sie werden bei späteren Besuchen nicht wiedererkannt.
+    </p>
+    <p class="legal-p">
+      Beim Aufruf einer Seite übermittelt Ihr Browser an unseren Server: die aufgerufene Seite (ohne Parameter), die Domain der Seite, von der Sie kommen (z. B. „google.de“, nicht die vollständige Adresse), und gegebenenfalls einen Kampagnen-Parameter (utm_source). Aus der technischen Browser-Kennung wird im Moment des Aufrufs nur die Geräteklasse (Smartphone, Tablet, Desktop) abgeleitet und erkannt, ob es sich um einen Bot handelt.
+    </p>
+    <div class="legal-kv">
+      <div class="legal-kv-key">Gespeichert</div>
+      <div class="legal-kv-val">Zeitpunkt, Seite, Herkunfts-Domain bzw. Kampagnen-Quelle, Geräteklasse. <strong>Nicht</strong> gespeichert: IP-Adresse, Browser-Kennung, vollständige Herkunfts-URL oder sonstige Merkmale, die einen Rückschluss auf Ihre Person zulassen.</div>
+      <div class="legal-kv-key">Zweck</div>
+      <div class="legal-kv-val">Ermittlung der Gesamtzahl der Besuche, der meistgelesenen Seiten und der Herkunft der Besucher</div>
+      <div class="legal-kv-key">Rechtsgrundlage</div>
+      <div class="legal-kv-val">Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer datensparsamen Reichweitenmessung); § 25 TDDDG ist nicht berührt, da nicht auf Ihr Endgerät zugegriffen wird</div>
+      <div class="legal-kv-key">Verarbeitung</div>
+      <div class="legal-kv-val">Die Übermittlung läuft über unseren Hoster Netlify (siehe oben); die anonymen Zählwerte liegen in der Datenbank unseres internen Dashboards (Supabase).</div>
+    </div>
+  </div>
+
+  <div class="legal-section">
     <div class="legal-section-title">Eingebettete Videos</div>
     <h2 class="legal-h2">You<em>Tube.</em></h2>
     <p class="legal-p">
-      Auf einzelnen Seiten (z. B. „Marketing-Wissen“) binden wir Videos von <strong>YouTube</strong> ein (Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland). Die Videos werden erst geladen, wenn Sie in der Kategorie „Externe Medien“ eingewilligt oder auf „Video laden“ geklickt haben. Wir nutzen den erweiterten Datenschutzmodus (youtube-nocookie.com). Beim Laden werden u. a. Ihre IP-Adresse und die aufgerufene Seite an YouTube übermittelt; eine Übertragung in die USA ist möglich (EU-US Data Privacy Framework).
+      Auf einzelnen Seiten (z. B. „Marketing-Wissen“) binden wir Videos von <strong>YouTube</strong> ein (Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland). Die Videos werden erst geladen, wenn Sie direkt am Video auf „Video laden“ klicken. Diese Entscheidung gilt nur für den jeweiligen Seitenaufruf und wird nicht gespeichert. Wir nutzen den erweiterten Datenschutzmodus (youtube-nocookie.com). Beim Laden werden u. a. Ihre IP-Adresse und die aufgerufene Seite an YouTube übermittelt; eine Übertragung in die USA ist möglich (EU-US Data Privacy Framework).
     </p>
     <p class="legal-p">
       Rechtsgrundlage: Ihre Einwilligung, § 25 Abs. 1 TDDDG, Art. 6 Abs. 1 lit. a DSGVO. Weitere Informationen: <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">policies.google.com/privacy</a>
@@ -379,7 +400,7 @@ footer { background: var(--dark); border-top: 1px solid rgba(247,242,232,0.05); 
   <div class="legal-section">
     <div class="legal-section-title">Aktualität</div>
     <p class="legal-p">
-      Diese Datenschutzerklärung ist aktuell gültig und hat den Stand <strong>November 2026</strong>. Durch die Weiterentwicklung unserer Website und Angebote oder aufgrund geänderter gesetzlicher bzw. behördlicher Vorgaben kann es notwendig werden, diese Datenschutzerklärung zu ändern.
+      Diese Datenschutzerklärung ist aktuell gültig und hat den Stand <strong>Dezember 2026</strong>. Durch die Weiterentwicklung unserer Website und Angebote oder aufgrund geänderter gesetzlicher bzw. behördlicher Vorgaben kann es notwendig werden, diese Datenschutzerklärung zu ändern.
     </p>
   </div>
 

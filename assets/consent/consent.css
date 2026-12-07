@@ -65,3 +65,9 @@
   display: block; margin: 12px auto 0; background: none; border: 0; cursor: pointer;
   color: rgba(247, 242, 232, .6); font: 400 12px 'Jost', sans-serif; text-decoration: underline;
 }
+
+/* Banner-Fußzeile (seit Revision 2): Links umbrechen statt abschneiden */
+#cc-main .cm__link-group { flex-wrap: wrap; column-gap: 1.1rem; row-gap: .35em; align-items: baseline; }
+#cc-main .cm__link-group > * + * { margin-left: 0; }
+#cc-main .cm__link-group > span { color: var(--cc-footer-color); font-weight: 400; }
+.cc-media-ph p a { color: #F7F2E8; text-decoration: underline; }
