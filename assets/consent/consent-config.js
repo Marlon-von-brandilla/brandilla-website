@@ -196,8 +196,8 @@
                 {
                   title: 'Ohne Einwilligung: Besucherzählung',
                   description:
-                    'Unabhängig davon zählen wir Seitenaufrufe anonym und ohne Cookies (Seite, Herkunfts-Website, Gerätetyp; ' +
-                    'keine IP-Adresse, keine Wiedererkennung). Details in der Datenschutzerklärung.'
+                    'Unabhängig davon zählen wir Seitenaufrufe anonym und ohne Cookies (Seite, Herkunfts-Website, Gerätetyp, ' +
+                    'ungefähre Region; keine IP-Adresse, keine Wiedererkennung). Details in der Datenschutzerklärung.'
                 }
               ]
             }
